@@ -1,23 +1,88 @@
-name: Regenerate PluginMaster
+name: Build and publish Dalamud plugins
+
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - master
-concurrency: regenerate
+    branches: [master]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-pantsplugins
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 jobs:
-  generate:
-    name: Regenerate PluginMaster
-    runs-on: ubuntu-latest
+  build:
+    if: github.ref == 'refs/heads/master'
+    runs-on: windows-latest
+    outputs:
+      changed: ${{ steps.plan.outputs.changed }}
+      tag: ${{ steps.plan.outputs.tag }}
     steps:
-      - uses: actions/setup-python@v2
+      - uses: actions/checkout@v6
         with:
-          python-version: '3.8'
-      - uses: actions/checkout@v2
-      - name: Generate PluginMaster
-        run: python generate_pluginmaster.py
-      - uses: EndBug/add-and-commit@v7
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
-          author_name: GitHub Action
-          author_email: github-actions[bot]@users.noreply.github.com
-          message: Regenerate PluginMaster
+          python-version: '3.13'
+      - name: Check upstream releases
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python generate_pluginmaster.py plan "$env:RUNNER_TEMP/sync"
+      - uses: actions/setup-dotnet@v5
+        if: steps.plan.outputs.changed == 'true'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build against the CN Dalamud distribution
+        if: steps.plan.outputs.changed == 'true'
+        shell: pwsh
+        run: |
+          $env:DALAMUD_HOME = "$env:RUNNER_TEMP/dalamud-cn"
+          $archive = "$env:RUNNER_TEMP/dalamud.7z"
+          Invoke-WebRequest https://raw.githubusercontent.com/ottercorp/Dalamud-distrib/main/latest.7z -OutFile $archive
+          7z x $archive "-o$env:DALAMUD_HOME" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:DALAMUD_API_LEVEL = [Reflection.AssemblyName]::GetAssemblyName("$env:DALAMUD_HOME/Dalamud.dll").Version.Major
+          python generate_pluginmaster.py build "$env:RUNNER_TEMP/sync"
+      - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.changed == 'true'
+        with:
+          name: repository-release
+          path: ${{ runner.temp }}/sync/dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: repository-release
+          path: dist
+      - name: Publish packages before switching the subscription
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # A prior attempt can have published the release before its index commit.
+            gh release download "$TAG" -p pluginmaster.json -O pluginmaster.json --clobber
+          else
+            gh release create "$TAG" dist/Teleport.zip dist/XSkillSpeak.zip dist/pluginmaster.json \
+              --target "$GITHUB_SHA" --title "$TAG" --notes-file dist/notes.md
+            cp dist/pluginmaster.json pluginmaster.json
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- pluginmaster.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update pluginmaster for $TAG"
+          git push origin HEAD:master
