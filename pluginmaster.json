@@ -1,24 +1,56 @@
 [
-    {
-        "Author": "Uiharu,NiGuangOwO",
-        "Name": "XTeleportOnline",
-        "Punchline": "\u4f20\u9001",
-        "Description": "/tpmain \u6253\u5f00\u4e3b\u754c\u9762",
-        "InternalName": "Teleport",
-        "AssemblyVersion": "0.0.6.2",
-        "ApplicableVersion": "any",
-        "Tags": [
-            "cheat"
-        ],
-        "DalamudApiLevel": 15,
-        "LoadPriority": 0,
-        "IconUrl": "https://raw.githubusercontent.com/uiharuayako/PantsPlugins/master/icons/tp.jpg",
-        "DownloadLinkInstall": "https://github.com/uiharuayako/PantsPlugins/raw/master/plugins/XTeleportOnline/latest.zip",
-        "IsHide": false,
-        "IsTestingExclusive": false,
-        "DownloadLinkTesting": "https://github.com/uiharuayako/PantsPlugins/raw/master/plugins/XTeleportOnline/latest.zip",
-        "DownloadLinkUpdate": "https://github.com/uiharuayako/PantsPlugins/raw/master/plugins/XTeleportOnline/latest.zip",
-        "DownloadCount": 0,
-        "LastUpdate": "1778778923"
-    }
+  {
+    "Author": "Uiharu,NiGuangOwO,Tabris",
+    "Name": "XTeleportOnline",
+    "InternalName": "Teleport",
+    "AssemblyVersion": "7.0.0.17",
+    "Description": "基于初春佬的 XTP 项目更新修复版。",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/Dragonw233/XTeleport",
+    "Tags": [
+      "teleport",
+      "utility"
+    ],
+    "CategoryTags": [
+      "utility"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "IconUrl": "https://raw.githubusercontent.com/uiharuayako/PantsPlugins/master/icons/tp.jpg",
+    "Punchline": "XTeleportOnline",
+    "Changelog": "更新修复。",
+    "AcceptsFeedback": true,
+    "DownloadLinkInstall": "https://github.com/uiharuayako/PantsPlugins/releases/download/XTeleport-7.0.0.17_XSkillSpeak-v0.1.0/Teleport.zip",
+    "DownloadLinkUpdate": "https://github.com/uiharuayako/PantsPlugins/releases/download/XTeleport-7.0.0.17_XSkillSpeak-v0.1.0/Teleport.zip",
+    "DownloadLinkTesting": "https://github.com/uiharuayako/PantsPlugins/releases/download/XTeleport-7.0.0.17_XSkillSpeak-v0.1.0/Teleport.zip",
+    "LastUpdate": "1782302344"
+  },
+  {
+    "Author": "uiharuayako",
+    "Name": "XSkillSpeak",
+    "InternalName": "XSkillSpeak",
+    "AssemblyVersion": "0.1.0.0",
+    "Description": "Run configured chat commands or native macros when your character uses or attempts selected actions.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/uiharuayako/XSkillSpeak",
+    "Tags": [
+      "macro",
+      "chat",
+      "roleplay"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Skill-triggered commands, macros and theme packs.",
+    "AcceptsFeedback": true,
+    "DownloadLinkInstall": "https://github.com/uiharuayako/PantsPlugins/releases/download/XTeleport-7.0.0.17_XSkillSpeak-v0.1.0/XSkillSpeak.zip",
+    "DownloadLinkUpdate": "https://github.com/uiharuayako/PantsPlugins/releases/download/XTeleport-7.0.0.17_XSkillSpeak-v0.1.0/XSkillSpeak.zip",
+    "DownloadLinkTesting": "https://github.com/uiharuayako/PantsPlugins/releases/download/XTeleport-7.0.0.17_XSkillSpeak-v0.1.0/XSkillSpeak.zip",
+    "LastUpdate": "1796446966"
+  }
 ]
